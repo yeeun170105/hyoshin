@@ -1924,7 +1924,7 @@ window.SITE = {
     f.el.classList.toggle("edge-l", f.x < 22);
     f.el.classList.toggle("edge-r", f.x > 78);
   }
-  function say(f, force, text) {
+  function say(f, force, text, keep) {
     if (!text && !f.msgs.length) return;
     $$(".bubble", f.el).forEach((b) => b.remove());
     const b = document.createElement("span");
@@ -1934,7 +1934,7 @@ window.SITE = {
     f.el.appendChild(b);
     if (!f.me && !f.live) f.wait = Math.max(f.wait, force ? 3.5 : 3);
     clearTimeout(f.bt);
-    f.bt = setTimeout(() => b.remove(), 4200);
+    if (!keep) f.bt = setTimeout(() => b.remove(), 4200);
   }
   let last = performance.now();
   function walk(now) {
@@ -1963,12 +1963,19 @@ window.SITE = {
     requestAnimationFrame(walk);
   }
   requestAnimationFrame(walk);
-  // 응원을 남긴 미니미 위에 말풍선이 번갈아 뜬다
+  // 응원을 남긴 미니미들의 말풍선이 모두 동시에 떴다가 동시에 사라진다
+  // (시계 기준이라 다른 사람 화면과도 같은 타이밍: 10초마다 6.5초 보이고 3.5초 쉼)
+  const BUB_CYCLE = 10000, BUB_SHOW = 6500;
+  let bubOn = false;
   setInterval(() => {
-    if (document.hidden) return;
-    const list = [...fans.values()].filter((f) => f.msgs.length && !$(".bubble", f.el));
-    if (list.length) say(list[Math.floor(Math.random() * list.length)]);
-  }, 2600);
+    const on = Date.now() % BUB_CYCLE < BUB_SHOW;
+    if (on) {
+      for (const f of fans.values()) if (f.msgs.length && !$(".bubble", f.el)) say(f, false, f.msgs[0], true);
+    } else if (bubOn) {
+      for (const f of fans.values()) { clearTimeout(f.bt); $$(".bubble", f.el).forEach((b) => b.remove()); }
+    }
+    bubOn = on;
+  }, 200);
 
   /* ---------- 동작 효과 ---------- */
   const HEART_G = [".pp.pp.", "pwppppp", "ppppppp", ".ppppp.", "..ppp..", "...p..."];
