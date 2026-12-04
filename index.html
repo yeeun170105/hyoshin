@@ -222,13 +222,6 @@ main{position:relative;z-index:2}
   background:radial-gradient(ellipse 60% 70% at 50% 0%,var(--haze),transparent 70%),linear-gradient(#06020a,#120a1c 55%,#0a0410);
   border-top:1px solid rgba(255,255,255,.08)}
 .floor::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.025) 0 1px,transparent 1px 80px),repeating-linear-gradient(0deg,rgba(255,255,255,.02) 0 1px,transparent 1px 40px);pointer-events:none}
-.cake{position:absolute;left:50%;top:56%;width:clamp(84px,9vw,132px);aspect-ratio:46/54;transform:translate(-50%,-96%);z-index:500;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.cake img{width:100%;height:100%;display:block;image-rendering:pixelated;filter:drop-shadow(0 0 10px rgba(255,170,214,.35))}
-.cake::after{content:"";position:absolute;left:2%;right:2%;bottom:-5%;height:12%;background:radial-gradient(closest-side,rgba(0,0,0,.5),transparent);z-index:-1}
-.cake-msg{position:absolute;left:50%;bottom:104%;transform:translateX(-50%);white-space:nowrap;font-family:"Galmuri11",monospace;font-size:11px;color:#fff;background:#e0609f;border:2px solid #2a1720;padding:4px 8px;box-shadow:2px 2px 0 #2a1720;animation:cakepop .35s steps(3)}
-.cake-fx{position:absolute;pointer-events:none;font-size:16px;animation:cakefx 1.6s ease-out forwards}
-@keyframes cakepop{from{transform:translateX(-50%) scale(.4)}to{transform:translateX(-50%) scale(1)}}
-@keyframes cakefx{to{transform:translate(var(--dx),-70px);opacity:0}}
 .floor-label{position:absolute;left:14px;top:10px;font-family:Montserrat,sans-serif;font-weight:800;font-size:11px;letter-spacing:.3em;color:var(--muted);z-index:1}
 .floor-count{position:absolute;right:14px;top:10px;font-size:12px;color:var(--muted);z-index:1}
 .floor-count b{color:var(--light)}
@@ -748,7 +741,6 @@ body.has-player main{padding-bottom:90px}
   <div class="floor" id="floor" aria-label="스탠딩 구역: 응원을 남긴 팬들">
     <span class="floor-label"><img class="px t-ico" data-icon="people" alt="">STANDING</span>
     <span class="floor-count" id="floor-count"></span>
-    <button type="button" class="cake" id="cake" aria-label="생일 케이크: 누르면 촛불을 꺼요"><img id="cake-img" alt=""><span class="cake-msg" id="cake-msg" hidden>HAPPY BIRTHDAY, HYOSHIN 🎂</span></button>
     <span class="floor-hint" id="floor-hint">바닥을 누르면 내 미니미가 걸어가요</span>
     <div class="acts" id="acts" role="group" aria-label="응원 동작">
       <button type="button" data-act="meriel"><i class="a-ico">✦</i>메리엘</button>
@@ -2073,7 +2065,6 @@ window.SITE = {
     ch = c;
     c.on("presence", { event: "sync" }, () => { if (ch === c) onSync(); })
      .on("broadcast", { event: "ev" }, ({ payload }) => { if (ch === c && payload) onEv(payload); })
-     .on("broadcast", { event: "cake" }, () => { if (ch === c) blowCake(); })
      .subscribe(async (status) => {
        if (status !== "SUBSCRIBED" || ch !== c) return;
        await new Promise((r) => setTimeout(r, 700)); // 다른 사람 목록을 받아 본 뒤
@@ -2141,7 +2132,7 @@ window.SITE = {
   function wake() { idleT = Date.now(); if (me && sb && !ch && !document.hidden) join(1); }
 
   floor.addEventListener("click", (e) => {
-    if (e.target.closest(".acts") || e.target.closest(".fan") || e.target.closest(".plant-btn") || e.target.closest("#cake")) return;
+    if (e.target.closest(".acts") || e.target.closest(".fan") || e.target.closest(".plant-btn")) return;
     if (!ensureMe()) return;
     wake();
     const lf = localFrac(floor, e);
@@ -2150,31 +2141,6 @@ window.SITE = {
     me.tx = x; me.ty = y; me.wait = 0;
     push({ t: "mv", x: Math.round(x), y: Math.round(y) });
     $("#floor-hint").hidden = true;
-  });
-  // 생일 케이크: 촛불이 일렁이고, 누르면 촛불을 끄고 축하 문구가 떠요
-  const CAKE = ["data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAC4AAAA2CAYAAAC4PKvBAAAErElEQVR4Xu2aT0gUURzHf0VRh8iCqEtKRQW1KuHF7BAksQeJsEMQ2jW6GASiuFBQEWxUe6pLdA0J7LB06BBhF1G7eCg3L5ayhWktZhGBedj4vZn39jdv3t8dNQk/MMw4+/58f2/evO/vTQGs859wdM++Mh4rFc7GJA2X/0yOquqj4GeHjsGNnXvZtaqMrq4riYTDUrFZ7oiL5mjFK+r6kEz4lzyUR9vFiMqijeKlur4kE/5yCKBUYn3qRGvFk7rVsKmaSpzUzXkAwCNgPAzCBbnuqoEjXJ65VV4YTIvVg92TKH4ssYO+pKq6viSbKv2n1f29uyTu1/7qU5fR1XUkmfCOV+puGh5D5sMAdL7Owadtd9RldHUdSTTHKS5m41LGlWQjTh534cELa59YRpT7F1NFjFySx52kLoDfVOGCcdRSV9piI8xGc2CC3c9CPQAepa/sb9MTwXbfz01vsD4ygldh7KDQ0x9ULz0H2HXWpy8tqXsd4Cvcf47X7QA8culsXEjpOeSaWir32x6K60z7Z6XwN0PDyvs2/Ef801uAPBFRXLD1YRS8u/c4nDl30XvEl205NDE3OV1VcCb8pwrSvjdoE8+XD0Tbt/y9tfeYKI+jXS3+wt/9BHZQZLGc8D4VK7N/y76qtPtPlYbtlY4wgMOkCR4Anh99jAniAeC5+ftJ9vvUYnXTyOnlpFbNXk6KPPqOUMH4clJclkarcLZ2h3ZOTUcEsPjbKvXHt0rOzpmfDe5x0dSgsB+beK1w6pJw/ohwREb9bUidCtbfgnq/HEEl/ERL4LyF2alo2yE28cY5zlwS1+mJToBiFzOX7rERdl3o6WJdpA5WtzIIB86NsHZLdQOQzYerlQPmlxNdEnkRiMTGYSzauBBA6W4BFKQFHZUkk2wwSLsubmpeDvl6Hdp8dgwTJwdC0Tqbx4GQf0Ox/HDBbznEQPIQTB8H6KOX3fPqfYA5CJbC6dkZdkZD+npX+Y0pht2AqEvKJHBNROWirm5qFy7DA9EFoXFRaj7LgVk4t3eVWOqShMzUE8ikh1kOI64VmAJpvn7BGpt5jnN7p+5ILZ8TBoFCOZHr9DD0QXzHxMHpQXMWlzQgZkBGe0csFp/Z/DQ2Wtkl+wjKYm1pQES41d45Fpuno53dH+QhKvfkcPvnuKQBTHjE3ul8bRpna3csR3HIT1A8F+0inI6wbmNN0wAhXOmACnBjuxKI/pmrBk4tQzfVlZeT23v97aAisW2+AUZrdg3QJMCIRrScBlSWQ77kjV9ju3j2fQTPbQ+ZYJZPKIhYN9nV6wQIwrK8vikFQNGyMVWmirx7Z/aefDdPcd00Ywog27/8NSBqQLK9U+PxtHdbeXkfqtqXmuzf3/IRjWsKLL/b7F8WrAogLlxl7/yeJg+xCbXt9m2BqKgIV312UKETz7H8rpoSFPl3PtryZ4zKcqjKSxBdNugotNpAZKFyShBPsuQkypKb+FAD5JuMgZot262JlhCeqm1kTcW+m/BAHGzehilfoci5CyInXUw4/YaRqm2M/Nt7LJBVwis7LBYXVux/OywHdXU7RDa7YXDw7ZoWqyOSj6/1IFpbG62fDNdZR+IvmgEzTSw3JlgAAAAASUVORK5CYII=", "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAC4AAAA2CAYAAAC4PKvBAAAEqElEQVR4Xu2aT0gUURzHf0ZhhyiDqEuKRQW1KtLF7BAUsQeJsEMQ2jW6GAShuVAgEWxUe6pLdA0J7CAdOsV2CbWLB3PLQ6WsYVqLWZQgHTZ+b+a9/c2bN+/PjGsSfmCYceb9+f7evnnf35sC2OA/4ciexjIe1QpnUzUaRsHPDrbCwM697LoafSQWXv6dDwjjojk68XJdFxIJL491leHLsOhPFq0TL9d1ZbNrhQBTRYDlKXYrSjQVPwBQfrcwU8PukbpxSCQ8df1zoM/JUslag1x3zcARLs/dKi/l02L1YPckip9K7KAvqaquK4nmOAyeVvf39pK4X/+rX10mqq4lyYR3vVR30/wYMh+HoPtVDma33VGXiaprSaI5TrFZr23K2JJsxMnPXXjwwtgnlhHl/sVUESOX5OdOUhfAbapwwThqqSsdoRFmozn0nt3PQhMAHqWv7G/dL4LtivXdEs8MLMEOCr2DXunSc4BdZy1r6knd6wJX4e5zvKEO8Mils2E1peeQO9peud/xUFxnOoNmxXnzeiRW8O4jPjsBMExEFJdidcwF7+47BmfOXXQe8VVbDnUsfJiJFZwO96mCdO712sTz5f3B9g1/b+1rFeVxtOPiLvztT2AHRRbL8e9TsTL7ahtjaXefKs3bKx1hAIdIEzwAPD/6FBLEA8Bz2/cT7Pn0SrxpZPVyUqtmLydFHn1LqGB8OSk2S6NROFu7fTunpiMCWFk2Sv3xbTFUZnHeu8dFU4PCfkziI4VTl4Tzh4UjMppuQ+qkt/4WPozFEn683XPewvx0sG0fk3jtHGcuiev0+26AYg8zl2vjo+y60NvDukgdiLcyCAfOjbJ2Sw1DkB32VysL9C8nuiTywhOJjcN4sHEhgHKtHVBQJOioJJlkg0HatXFT/XLI12vf5rPjmDhZ4IuOsnkcCPkZiuWHDW7LIQaCXyMsbZ7+9LJ7Xr0PsADeUjgzP8fOaEhf75rfGcRsQNQlZRK4JqJyUVs3NQuX4YFEBRHhotR8VgO9cG7vKrHUJQmZ6SeQSY+wHEZcK9AF0nbzgjE2/Rzn9k7dkVo+xw8ChXIC1+kR6IfwjomD04PmLDZpQMiAtPaOGCw+s+VpaLSyf8wjKIs1pQEB4UZ75xhsno52dp+Xh6hsn8Ptn2OTBjDhAXun8/XoJFu7QzmKRX6C4rloG+F0hKM21jQNEMKVDqgAN7bVQPTPXNVzahm6qa68nNzem257FYlt8w0wWrNtgDoBWiJEy2lAZTnkS97kDbaLZ99H8NzxkAlm+YSCgHWTXX2UAIFfltfXpQAoWjamylSRd+/M3pPv5im2m2ZMAWT7l78GBA1ItndqPI72biov70NV+1Kd/btbPhLhmgLDc5P9y4JVAYSFq+yd34vIQ0xCTbt9UyAqKsJVnx1URInnGJ6rpgRFfs5HW/6MUVkOVXkJEpUNWgqNG4gsVE4JwkmWnEQZchMXdgD5JqNhR+12Y6IlhKfqW1hToe8mPBALmzehy1cocu6CyEkXE06/YaTqWwL/xB0KZI1wyg6LxaWq/IeB1aKhoU5kszX5/MS6FhtFIB9f70GcOtVi/GS4wQYSfwH0yTCC5bhlpAAAAABJRU5ErkJggg==", "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAC4AAAA2CAYAAAC4PKvBAAAEtElEQVR4Xu2aT0gVQRzHf0Vhh7CCqEtKRkX1VMJLGRIk4UEi7BBEdY0uFoEYPiiICF5UnhIhunSoiOwgEZ3CDoXVxUP58mIqTxG1h1lEIB2M3+yb2d/Ozt9dSwM/sOw6O7Pznd+bne9vtgBW+I/oe/GmWyd339btC3jo7pvaLhko+HNDy8LTPQ1G8WlYnaYx8qD70Xv6DBT9bNd+UXRt0zZWpupHbuvDKp/KNmTRg8ViOIBvE/B5emzR+ksV8Y6LHSKSsmgZOfK0bRJSRYBPAYwkXqM4EzTqtG0S4YnBjhcmry/M9TWJF5CVSRRGiuyg81zV1pdUUwUeH1X39+mcKK/42aGuo2vrSDrhp1+pu6m5D9kvPXDmdSeMr7+prqNr68gax3pWTGbDcanjSrqIk587f/eltU+sI+otxVQRkUvzc6dpC+A3VbhgjFrmQnMswiyaPUOsPAfVAHgUZ9jfpl+EpQie5uS1hmIH+fbHgeDic4DNx63Tw4XM7dPeruo/xys3Ah6dTbm4puJz6KyrD8ubu8R1tmVCOYYPb/uV5Tb8Iz7+EaCXiCjM2fowCt5y+SAcO3HWO+KLthyamB4eSzQ4E/5TBWkp5SR4Pr8j+nzL3+suhykvRjsp/sI//QB2UGSxnFI5FStTVbY9kXb/qVJTHnaEA9hNHsEHgOd7IzFBfAB4PvDtMLs/Op9sGjm9nNSq2ctJkaPvCBWMLyfFZU23Cmdrd8nOqemIAcz/skr9/nU2Vmd2KijjoqlBYT828Vrh1CXh5F7hiIzqG5A5Eqy/+eHIllOJSvih+sB581Oj0WeXsIk3znHmkrhOD50BKLQyc2kbeMeu8+2trIvMzmQrg3DgznfsucXKHsj1mndQFPPLiS6JvAxE4sNhIPpwIYDSVg8oSAs6KkkmWTDIc13c1Lwc8vW6ZPO5AUycHCiJ1tk8BkK+h2L54YLfcogD6YVg+jhAf3rZPS/dAZiGYCkcm5pkZzSkmVv2dwaxGxB1SZkUromoXNTVTe3CZfhAdIPQuCg1n8XALJzbu0osdUlCdvQhZJv6WQ4jrhWYBnLg6inr2MxznNs7dUdq+ZzSIFAoJ3Ld1A8dEN8xcXB60JzFJQ2IGZDR3hGLxWfXPolFK/fbHkFZrC0NiAi32jvHYvM02rmqIA9RuSeH2z/HJQ1gwiP2Tudr3SBbu2M5ikN+guK5aBfhNMK6jTVNA4RwpQMqwI3t30D0z1w1cGoZuqkOX05u79U3gobEtvkGGK3ZdYAmAUY0ouU0IFwO+ZI3eIXt4tn3ETw3dzHBLJ9QELFusqvXCRCU6vL2phQARcvGFE4VeffO7D39bp7iumnGFEC2f/lrQNSAZHunxuNp77b68j5UtS812b+/5SMa1xRY7tvsXxasGkBcuMreeZkmD7EJte32bQNREQpXfXZQoRPPsdxXTQmKfJ9HW/6MES6HqrwE0WWDjkKTDkQWKqcE8SRLTqIsuYkPG4B8kzGwoazcmmgJ4ZmKWvao2HcTPhAHm7dhylcocu6CyEkXE06/YWQqaiP/fB0byD/CKzssFOa0/9thOVBZuVFks6v6+j4ua7E6Ivn4ch9EY2Ot9ZPhCitI/AFxYTcLgh0BJgAAAABJRU5ErkJggg=="];
-  const cakeEl = $("#cake"), cakeImg = $("#cake-img"), cakeMsg = $("#cake-msg");
-  let cakeLit = true, cakeF = 0;
-  cakeImg.src = CAKE[0];
-  setInterval(() => { if (cakeLit) { cakeF ^= 1; cakeImg.src = CAKE[cakeF]; } }, 320);
-  function blowCake() {
-    if (!cakeLit) return;
-    cakeLit = false; cakeImg.src = CAKE[2]; cakeMsg.hidden = false;
-    ["🎉", "💚", "🎂", "✨", "🎉", "💚"].forEach((em, i) => {
-      const s = document.createElement("span");
-      s.className = "cake-fx"; s.textContent = em;
-      s.style.left = (20 + i * 12) + "%"; s.style.top = "10%";
-      s.style.setProperty("--dx", ((i - 2.5) * 14) + "px"); s.style.animationDelay = (i * 0.08) + "s";
-      cakeEl.appendChild(s); setTimeout(() => s.remove(), 2200);
-    });
-    setTimeout(() => { cakeLit = true; cakeMsg.hidden = true; }, 7000);
-  }
-  cakeEl.addEventListener("click", (e) => {
-    e.stopPropagation();
-    if (!cakeLit) return;
-    blowCake();
-    // 같은 관에 있는 사람들 화면에서도 바로 촛불이 꺼지게
-    if (rtOn && ch) ch.send({ type: "broadcast", event: "cake", payload: { id: myId } });
   });
   const emoPick = $("#emo-pick");
   emoPick.innerHTML = EMOJIS.map((e) => `<button type="button" data-emo="${e}" aria-label="${e}">${emoHtml(e)}</button>`).join("");
